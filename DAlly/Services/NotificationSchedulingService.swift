@@ -12,6 +12,7 @@ struct DesiredNotification: Equatable {
     var windowEndMinute: Int
     var dayKey: String
     var kind: String
+    var isAlarmFallback: Bool
 }
 
 /// Builds and replaces the rolling local-notification window.
@@ -56,7 +57,8 @@ final class NotificationSchedulingService {
             windowEndHour: task.windowEndHour,
             windowEndMinute: task.windowEndMinute,
             dayKey: day.localDayKey,
-            kind: "overdueRepeat"
+            kind: "overdueRepeat",
+            isAlarmFallback: false
         )
         await add(item)
     }
@@ -74,7 +76,8 @@ final class NotificationSchedulingService {
             windowEndHour: task.windowEndHour,
             windowEndMinute: task.windowEndMinute,
             dayKey: dayKey,
-            kind: ""
+            kind: "",
+            isAlarmFallback: false
         )
 
         if nudge > now {
@@ -82,6 +85,7 @@ final class NotificationSchedulingService {
             item.identifier = NotificationIDs.ontime(taskId: task.id, dayKey: dayKey)
             item.fire = nudge
             item.kind = "ontime"
+            item.isAlarmFallback = task.usesAlarm
             result.append(item)
         }
 
@@ -151,9 +155,15 @@ final class NotificationSchedulingService {
             guard !Task.isCancelled, gen == self.generation else { return }
 
             let store = ModelContext(Persistence.shared)
+            let now = Date()
+            let firstDayKey = now.startOfLocalDay.localDayKey
+            let lastDayKey = now.addingLocalDays(6).localDayKey
             let tasks = (try? store.fetch(FetchDescriptor<DailyTask>())) ?? []
-            let logs = (try? store.fetch(FetchDescriptor<TaskDayLog>())) ?? []
-            let plan = self.buildPlan(tasks: tasks, logs: logs, now: Date())
+            let relevantLogs = FetchDescriptor<TaskDayLog>(predicate: #Predicate {
+                $0.dayKey >= firstDayKey && $0.dayKey <= lastDayKey
+            })
+            let logs = (try? store.fetch(relevantLogs)) ?? []
+            let plan = self.buildPlan(tasks: tasks, logs: logs, now: now)
             guard !Task.isCancelled, gen == self.generation else { return }
             await self.apply(plan)
         }
@@ -164,9 +174,21 @@ final class NotificationSchedulingService {
         var desired: [DesiredNotification]
     }
 
+    private struct ResolvedDay: Hashable {
+        var taskId: UUID
+        var dayKey: String
+    }
+
     private func buildPlan(tasks: [DailyTask], logs: [TaskDayLog], now: Date) -> Plan {
         let masterOn = UserDefaults.standard.object(forKey: AppStorageKey.notificationsMasterEnabled) as? Bool
             ?? AppDefaults.notificationsMasterEnabled
+
+        // A person's history can contain thousands of rows. Index it once instead of
+        // scanning the entire array for every task on each of the next seven days.
+        let resolvedDays = Set(logs.compactMap { log -> ResolvedDay? in
+            guard log.dayLogStatus != nil else { return nil }
+            return ResolvedDay(taskId: log.taskId, dayKey: log.dayKey)
+        })
 
         var desired: [DesiredNotification] = []
         for offset in 0...6 {
@@ -174,9 +196,14 @@ final class NotificationSchedulingService {
             let dayKey = day.localDayKey
             let active = TaskOccurrenceService.tasks(for: day, allTasks: tasks)
             for task in active {
-                if DayLogService.status(taskId: task.id, day: day, logs: logs) != nil { continue }
-                if !task.notificationsEnabled { continue }
-                desired.append(contentsOf: notifications(for: task, day: day, dayKey: dayKey, now: now))
+                if resolvedDays.contains(ResolvedDay(taskId: task.id, dayKey: dayKey)) { continue }
+                guard task.notificationsEnabled || task.usesAlarm else { continue }
+                let items = notifications(for: task, day: day, dayKey: dayKey, now: now)
+                if task.notificationsEnabled {
+                    desired.append(contentsOf: items)
+                } else {
+                    desired.append(contentsOf: items.filter { $0.kind == "ontime" && $0.isAlarmFallback })
+                }
             }
         }
 
@@ -205,14 +232,17 @@ final class NotificationSchedulingService {
         var keep = Set(plan.desired.map(\.identifier))
         keep.insert(NotificationIDs.weeklyReview)
         let pending = await center.pendingNotificationRequests()
+        guard !Task.isCancelled else { return }
         let stale = pending.map(\.identifier).filter { !keep.contains($0) }
         if !stale.isEmpty {
             center.removePendingNotificationRequests(withIdentifiers: stale)
         }
 
         for item in plan.desired {
+            guard !Task.isCancelled else { return }
             await add(item)
         }
+        guard !Task.isCancelled else { return }
         await scheduleWeeklyReview()
     }
 
@@ -254,9 +284,11 @@ final class NotificationSchedulingService {
     private func add(_ item: DesiredNotification) async {
         let content = UNMutableNotificationContent()
         content.title = item.taskName
-        content.sound = .default
+        content.sound = item.isAlarmFallback
+            ? UNNotificationSound(named: UNNotificationSoundName("DallyAlarm.wav"))
+            : .default
         content.categoryIdentifier = NotificationIDs.categoryReminder
-        content.interruptionLevel = .active
+        content.interruptionLevel = item.isAlarmFallback ? .timeSensitive : .active
         content.body = body(for: item)
         content.userInfo = [
             "url": "dally://day?date=\(item.dayKey)&taskId=\(item.taskId.uuidString)&prompt=1",

@@ -69,6 +69,7 @@ playground.xcworkspace
 !.env.example
 DAlly/GoogleService-Info.plist
 DAlly/Config/Mixpanel.xcconfig
+website/js/mixpanel-config.js
 *.pem
 AuthKey_*.p8
 auth .p8 key for dally/

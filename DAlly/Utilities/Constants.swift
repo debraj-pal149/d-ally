@@ -83,6 +83,7 @@ enum NotificationIDs {
 }
 
 enum AppLinks {
+    static let appStore = URL(string: "https://apps.apple.com/app/d-ally/id6829776285")!
     static let website = URL(string: "https://dallytasks.app")!
     static let privacy = URL(string: "https://dallytasks.app/privacy")!
     static let terms = URL(string: "https://dallytasks.app/terms")!
@@ -110,7 +111,6 @@ enum AppCopy {
     static let emptyHeadline = "Start a daily rhythm."
     static let emptyBody = "Tap + to add one."
     static let addDailyReminder = "Add reminder"
-    static let createDayBookmark = "Create a new Day Bookmark instead"
     static let reminderIntro = "Tasks you do every day at set times. Both kept and missed tasks are shown on the calendar."
     static let bookmarkIntro = "A way to bookmark something that happened on this day, so you can find it later. Shown on calendar too."
     static let calendarDayBookmarks = "Day bookmarks"
@@ -133,6 +133,15 @@ enum AppCopy {
     static let quietHelper = "Uses phone time. On-time alerts still sound."
     static let quietInvalid = "Start and end cannot match."
     static let settingsAlertsBlurb = "d·ally notifications help you stick to your daily rhythm."
+    static let shareApp = "Share d·ally"
+    static let shareAppSubject = "Try d·ally for your daily routine"
+    static let shareAppMessage = """
+    You might like d·ally if you’re trying to be more consistent with your daily routine.
+    It’s a daily to-do list and habits reminder that makes it easy to keep track of the things you want to do each day.
+
+    Download d·ally from the App Store:
+    \(AppLinks.appStore.absoluteString)
+    """
     static let weekReviewBannerTitle = "Review your week"
     static let weekReviewBannerBody = "See which days you kept on the calendar."
     static let weekReviewBannerCTA = "Open calendar"

@@ -19,17 +19,27 @@ python3 -m http.server 8765
 
 Open http://localhost:8765
 
+Localhost sends events to the Mixpanel development project. Production domains send events to the
+production project. Generate the ignored browser configuration from the app's existing token file:
+
+```bash
+./scripts/generate-web-mixpanel-config.sh
+```
+
+See `docs/ANALYTICS_EVENTS.md` for the complete event and property catalog.
+
 ## Production
 
 - Firebase account: **debraj@theminarnet.com** only (project `d-ally-f0f63`)
 - Domain: **dallytasks.app** (Namecheap) → Hosting site `d-ally-f0f63`
 - Temporary URL: https://d-ally-f0f63.web.app
+- Before deploy: run `./scripts/generate-web-mixpanel-config.sh`
 - Deploy: `firebase deploy --only hosting` from the repo root (CLI must be logged in as theminarnet)
 - App Store Privacy Policy URL: `https://dallytasks.app/privacy`
 - Terms: `https://dallytasks.app/terms`
 
-## Before launch
+## App Store
 
-1. Replace App Store URLs with the real app ID once App Store Connect publishes it.
-2. Confirm `debraj@theminarnet.com` is monitored and matches App Store Connect.
-3. In App Store Connect → App Information, set Privacy Policy URL to `https://dallytasks.app/privacy`.
+- Listing: https://apps.apple.com/app/d-ally/id6829776285
+- Confirm `debraj@theminarnet.com` is monitored and matches App Store Connect.
+- Privacy Policy URL in App Store Connect: `https://dallytasks.app/privacy`

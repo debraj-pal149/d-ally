@@ -22,6 +22,10 @@ final class DailyTask {
     var updatedAt: Date
     var sortOrder: Int
     var notificationsEnabled: Bool
+    /// Stored value used when the person has explicitly changed the alarm toggle.
+    var alarmEnabled: Bool = false
+    /// False means priority supplies the default: High on, Low/Normal off.
+    var alarmPreferenceCustomized: Bool = false
     /// Soft-delete timestamp. History stays; the habit leaves live Day/Calendar lists.
     var deletedAt: Date?
     /// daily | everyNDays | weekly | monthly | yearly
@@ -51,6 +55,8 @@ final class DailyTask {
         updatedAt: Date = Date(),
         sortOrder: Int = 0,
         notificationsEnabled: Bool = true,
+        alarmEnabled: Bool = false,
+        alarmPreferenceCustomized: Bool = false,
         deletedAt: Date? = nil,
         repeatKind: RepeatKind = .daily,
         repeatIntervalDays: Int = 2,
@@ -75,6 +81,8 @@ final class DailyTask {
         self.updatedAt = updatedAt
         self.sortOrder = sortOrder
         self.notificationsEnabled = notificationsEnabled
+        self.alarmEnabled = alarmEnabled
+        self.alarmPreferenceCustomized = alarmPreferenceCustomized
         self.deletedAt = deletedAt
         self.repeatKind = repeatKind.rawValue
         self.repeatIntervalDays = repeatIntervalDays
@@ -89,6 +97,10 @@ final class DailyTask {
     var priorityLevel: PriorityLevel {
         get { PriorityLevel(rawValue: priority) ?? .normal }
         set { priority = newValue.rawValue }
+    }
+
+    var usesAlarm: Bool {
+        alarmPreferenceCustomized ? alarmEnabled : priorityLevel == .high
     }
 
     var overdueMode: OverdueReminderMode {

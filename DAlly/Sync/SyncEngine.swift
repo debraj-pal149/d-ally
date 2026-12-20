@@ -292,12 +292,27 @@ final class SyncEngine {
             if let error { state = Self.isOffline(error) ? .offline : .error(error.localizedDescription) }
             return
         }
+
+        // The first listener snapshot can contain the person's entire history. Looking
+        // up the local row and outbox entry inside this loop used to perform two store
+        // fetches per cloud document on the main actor, freezing cold notification opens.
+        // Read each local collection once and index it for constant-time lookups.
+        var pendingByRecordKey: [String: SyncOutbox] = [:]
+        for entry in SyncRecorder.pending(in: context) where entry.recordKind == .log {
+            pendingByRecordKey[entry.recordKey] = entry
+        }
+        let localLogs = (try? context.fetch(FetchDescriptor<TaskDayLog>())) ?? []
+        var localByRecordKey: [String: TaskDayLog] = [:]
+        for log in localLogs {
+            localByRecordKey[SyncKeys.log(taskId: log.taskId, dayKey: log.dayKey)] = log
+        }
+
         var changed = false
         for change in snapshot.documentChanges where change.type != .removed {
             guard let cloud = CloudCodec.decodeLog(Self.normalize(change.document.data())) else { continue }
             let recordKey = SyncKeys.log(taskId: cloud.taskId, dayKey: cloud.dayKey)
-            let pending = SyncRecorder.pendingChange(kind: .log, recordKey: recordKey, in: context)
-            let local = DayLogService.fetchLog(taskId: cloud.taskId, dayKey: cloud.dayKey, in: context)
+            let pending = pendingByRecordKey[recordKey]
+            let local = localByRecordKey[recordKey]
             let decision = SyncMerge.decide(
                 localUpdatedAt: local?.updatedAt,
                 localPendingAt: pending?.changedAt,
@@ -307,6 +322,7 @@ final class SyncEngine {
             if cloud.deletedAt != nil {
                 if let local {
                     context.delete(local)
+                    localByRecordKey.removeValue(forKey: recordKey)
                     changed = true
                 }
             } else if let local {
@@ -316,17 +332,22 @@ final class SyncEngine {
                 local.updatedAt = cloud.updatedAt
                 changed = true
             } else {
-                context.insert(TaskDayLog(
+                let inserted = TaskDayLog(
                     taskId: cloud.taskId,
                     dayKey: cloud.dayKey,
                     status: DayLogStatus(rawValue: cloud.status),
                     notes: cloud.notes,
                     resolvedAt: cloud.resolvedAt,
                     updatedAt: cloud.updatedAt
-                ))
+                )
+                context.insert(inserted)
+                localByRecordKey[recordKey] = inserted
                 changed = true
             }
-            if let pending { context.delete(pending) }
+            if let pending {
+                context.delete(pending)
+                pendingByRecordKey.removeValue(forKey: recordKey)
+            }
         }
         if changed {
             try? context.save()

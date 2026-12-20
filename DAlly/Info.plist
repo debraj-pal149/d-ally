@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>d·ally uses alarms for tasks you choose as important.</string>
 	<key>MixpanelDevToken</key>
 	<string>$(MIXPANEL_DEV_TOKEN)</string>
 	<key>MixpanelProdToken</key>

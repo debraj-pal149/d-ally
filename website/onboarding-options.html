@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>d·ally - Setup intro options</title>
+    <style>
+      :root {
+        --bg: #0a0a0c;
+        --panel: #141416;
+        --ink: #f2f2f7;
+        --muted: #a1a1a6;
+        --dim: #6c6c70;
+        --aqua: #2cd4ff;
+        --mint: #2ee6a6;
+        --coral: #ff6b4a;
+        --phone: #1a1a1e;
+        --phone2: #121214;
+        --phone3: #0c0c0e;
+        --row: #2c2c2e;
+        --line: rgba(255, 255, 255, 0.08);
+        --pick: #1c2a30;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      a { color: var(--aqua); }
+      .page { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 80px; }
+      header.top h1 {
+        margin: 0;
+        font-size: 1.55rem;
+        letter-spacing: -0.03em;
+      }
+      header.top p { margin: 8px 0 0; color: var(--muted); max-width: 52rem; }
+      .keep {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #12181c;
+        border: 1px solid rgba(44, 212, 255, 0.22);
+        color: var(--muted);
+      }
+      .keep strong { color: var(--ink); }
+      .keep code {
+        font: 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: var(--aqua);
+      }
+
+      nav.toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 22px 0 8px;
+      }
+      nav.toc a {
+        text-decoration: none;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      nav.toc a:hover { border-color: var(--aqua); }
+
+      .option {
+        margin-top: 36px;
+        padding: 22px;
+        border-radius: 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+      }
+      .option.rec { border-color: rgba(44, 212, 255, 0.45); box-shadow: 0 0 0 1px rgba(44, 212, 255, 0.12); }
+      .option-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 18px;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .option-head h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        letter-spacing: -0.02em;
+      }
+      .badge {
+        display: inline-block;
+        margin-left: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #062028;
+        background: var(--aqua);
+        border-radius: 999px;
+        padding: 3px 8px;
+        vertical-align: middle;
+      }
+      .meta { color: var(--muted); margin: 6px 0 0; max-width: 46rem; }
+      .flow {
+        margin: 10px 0 0;
+        font-size: 13px;
+        color: var(--dim);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .pick {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--pick);
+        border: 1px solid rgba(44, 212, 255, 0.25);
+        white-space: nowrap;
+      }
+      .pick input { accent-color: var(--aqua); width: 18px; height: 18px; }
+      .pick label { font-weight: 600; cursor: pointer; }
+
+      .phones {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+        margin-top: 18px;
+      }
+      .phone-wrap { display: flex; flex-direction: column; gap: 8px; }
+      .step-label {
+        font-size: 12px;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 600;
+      }
+      .phone {
+        position: relative;
+        aspect-ratio: 9 / 19.2;
+        border-radius: 28px;
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--phone), var(--phone2) 55%, var(--phone3));
+        border: 1px solid #2c2c2e;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+      .notch {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 34%;
+        height: 18px;
+        background: #000;
+        border-radius: 12px;
+        z-index: 5;
+      }
+      .screen {
+        position: absolute;
+        inset: 0;
+        padding: 42px 16px 18px;
+        display: flex;
+        flex-direction: column;
+      }
+      .wm {
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        font-size: 22px;
+      }
+      .wm .dot {
+        display: inline-block;
+        width: 0.28em;
+        height: 0.28em;
+        margin: 0 0.06em 0.12em;
+        border-radius: 50%;
+        background: var(--aqua);
+        vertical-align: middle;
+      }
+      .tag { color: var(--aqua); font-size: 13px; margin-top: 4px; }
+      .lede { color: var(--muted); font-size: 13px; margin-top: 12px; }
+      .points { margin-top: 18px; display: grid; gap: 10px; }
+      .pt { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--ink); }
+      .pt i {
+        width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex: none;
+      }
+      .spacer { flex: 1; }
+      .btn {
+        display: block;
+        text-align: center;
+        background: var(--aqua);
+        color: #1c1c1e;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 11px 14px;
+        font-size: 14px;
+        border: 0;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 12px;
+        padding: 8px;
+      }
+      .btn.dark {
+        background: #2c2c2e;
+        color: var(--ink);
+      }
+      .btn.outline {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid #3a3a3c;
+      }
+      .title { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; margin: 0; }
+      .body { color: var(--muted); font-size: 13px; margin-top: 8px; }
+      .hero-icon {
+        width: 72px; height: 72px; border-radius: 50%;
+        background: rgba(44, 212, 255, 0.14);
+        display: grid; place-items: center; margin: 28px auto 0;
+        color: var(--aqua); font-size: 28px;
+      }
+      .stack { display: grid; gap: 10px; margin-top: 12px; }
+      .field {
+        background: #1c1c1e;
+        border: 1px solid #3a3a3c;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+      .field .lbl { color: var(--dim); font-size: 11px; margin-bottom: 4px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+      .chip {
+        font-size: 11px; padding: 5px 9px; border-radius: 999px;
+        background: #2c2c2e; color: var(--muted);
+      }
+      .chip.on { background: rgba(44, 212, 255, 0.18); color: var(--aqua); }
+      .dots {
+        display: flex; gap: 6px; justify-content: center; margin: 10px 0 6px;
+      }
+      .dots span {
+        width: 6px; height: 6px; border-radius: 50%; background: #3a3a3c;
+      }
+      .dots span.on { width: 16px; border-radius: 999px; background: var(--aqua); }
+
+      /* Day chrome */
+      .day-top {
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 13px; color: var(--muted);
+      }
+      .day-top strong { color: var(--ink); font-size: 16px; }
+      .plus {
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--aqua); color: #1c1c1e;
+        display: grid; place-items: center; font-weight: 700; font-size: 18px;
+      }
+      .section { margin-top: 14px; font-size: 11px; color: var(--dim); letter-spacing: 0.04em; text-transform: uppercase; }
+      .task {
+        margin-top: 8px; background: var(--row); border-radius: 14px;
+        padding: 12px; display: flex; gap: 10px; align-items: center;
+      }
+      .swatch { width: 10px; height: 36px; border-radius: 4px; background: var(--aqua); }
+      .task b { display: block; font-size: 13px; }
+      .task span { color: var(--muted); font-size: 11px; }
+      .tabs {
+        margin-top: auto; display: grid; grid-template-columns: 1fr 1fr 1fr;
+        gap: 4px; padding-top: 10px; border-top: 1px solid var(--line);
+        text-align: center; font-size: 10px; color: var(--dim);
+      }
+      .tabs .active { color: var(--aqua); }
+
+      /* overlays */
+      .veil {
+        position: absolute; inset: 0; background: rgba(0, 0, 0, 0.62);
+        z-index: 2;
+      }
+      .hole {
+        position: absolute; z-index: 3;
+        border: 1.5px dashed rgba(255, 255, 255, 0.85);
+        border-radius: 14px;
+        box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.62);
+      }
+      .tip {
+        position: absolute; z-index: 4;
+        background: #fff; color: #1c1c1e;
+        border-radius: 14px; padding: 12px;
+        width: min(78%, 200px);
+        font-size: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+      .tip .n { color: var(--dim); font-size: 10px; margin-bottom: 4px; }
+      .tip .cta {
+        margin-top: 10px; background: #1c1c1e; color: #fff;
+        border: 0; border-radius: 8px; padding: 7px 10px; font-size: 11px; font-weight: 600;
+      }
+      .sheet {
+        position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4;
+        background: #1c1c1e; border-radius: 18px; padding: 16px;
+        border: 1px solid #3a3a3c;
+      }
+      .sheet h3 { margin: 0; font-size: 16px; }
+      .sheet p { margin: 6px 0 12px; color: var(--muted); font-size: 12px; }
+      .x {
+        position: absolute; bottom: 14px; right: 14px; z-index: 5;
+        width: 28px; height: 28px; border-radius: 50%;
+        background: #2c2c2e; color: var(--muted);
+        display: grid; place-items: center; font-size: 14px;
+      }
+
+      .howto-art {
+        flex: 1; display: grid; place-items: center; margin: 8px 0;
+        border-radius: 16px; background: #1c1c1e; border: 1px solid #2c2c2e;
+        color: var(--muted); font-size: 12px; text-align: center; padding: 12px;
+      }
+      .howto-art .big { font-size: 40px; margin-bottom: 8px; }
+
+      footer.choice {
+        position: sticky; bottom: 0; margin-top: 36px;
+        padding: 14px 16px; border-radius: 16px 16px 0 0;
+        background: #12181c; border: 1px solid rgba(44, 212, 255, 0.3);
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+        justify-content: space-between;
+      }
+      footer.choice #chosen { color: var(--muted); }
+      footer.choice #chosen b { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <h1>Setup intro - pick one</h1>
+        <p>
+          Mockups match the current d·ally dark UI (aqua, wordmark, existing Welcome + Profile copy).
+          Each option keeps
+          <strong>Welcome → brand + points + bookmark</strong>
+          and ends with
+          <strong>Profile → Google / Apple / guest</strong>.
+          Choose the path that feels easiest; we’ll implement that one in the app.
+        </p>
+        <div class="keep">
+          <strong>Locked (unchanged screens):</strong>
+          Welcome copy (`Daily consistency.`, three points, bookmark, Start/Skip) and
+          Profile setup (`Your profile`, Continue with Google / Apple, Continue without an account).
+          New work is only what sits <em>between</em> them (and/or a short coach on Day after).
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Options">
+        <a href="#a">A · Straight path</a>
+        <a href="#d">D · Minimal</a>
+        <a href="#b">B · Spotlights</a>
+        <a href="#c">C · Bottom sheets</a>
+        <a href="#e">E · Widget howto</a>
+      </nav>
+
+      <!-- ========== A ========== -->
+      <section class="option rec" id="a">
+        <div class="option-head">
+          <div>
+            <h2>A - Straight setup path <span class="badge">Recommended</span></h2>
+            <p class="meta">
+              Full-screen steps like BetterSleep’s walkthrough, but for product setup - not a Home Screen widget tutorial.
+              Clearest for first-time users. Skip still available on Welcome.
+            </p>
+            <p class="flow">Welcome → How it works → First reminder → Allow alerts → Profile</p>
+          </div>
+          <div class="pick">
+            <input type="radio" name="choice" id="pick-a" value="A" checked />
+            <label for="pick-a">Choose A</label>
+          </div>
+        </div>
+        <div class="phones">
+          <div class="phone-wrap">
+            <div class="step-label">1 · Welcome (existing)</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="wm">d<span class="dot"></span>ally</div>
+                <div class="tag">Daily consistency.</div>
+                <div class="lede">Show up every day.</div>
+                <div class="points">
+                  <div class="pt"><i style="background:var(--aqua)"></i>Create tasks you do every day at set times.</div>
+                  <div class="pt"><i style="background:var(--mint)"></i>Mark them kept, missed, or skipped as you go.</div>
+                  <div class="pt"><i style="background:var(--coral)"></i>See your consistency on the calendar anytime.</div>
+                  <div class="pt"><span style="width:10px;text-align:center;flex:none">🔖</span>Create Day Bookmarks to remember what you did on a particular date.</div>
+                </div>
+                <div class="spacer"></div>
+                <button class="btn" type="button">Start</button>
+                <button class="btn ghost" type="button">Skip</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-wrap">
+            <div class="step-label">2 · How it works (new)</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="wm" style="font-size:18px">d<span class="dot"></span>ally</div>
+                <p class="title" style="margin-top:20px;font-size:22px">One rhythm, every day</p>
+                <p class="body">A reminder is tied to a time of day - not a calendar deadline.</p>
+                <div class="stack" style="margin-top:18px">
+                  <div class="field"><div class="lbl">1</div>Set a time or “anytime before”</div>
+                  <div class="field"><div class="lbl">2</div>Mark kept when you do it</div>
+                  <div class="field"><div class="lbl">3</div>Calendar paints the days you kept</div>
+                </div>
+                <div class="spacer"></div>
+                <div class="dots"><span class="on"></span><span></span><span></span></div>
+                <button class="btn" type="button">Continue</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-wrap">
+            <div class="step-label">3 · First reminder (new)</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <p class="title" style="font-size:20px">Add your first reminder</p>
+                <p class="body">You can change this later.</p>
+                <div class="stack">
+                  <div class="field"><div class="lbl">Name</div>Morning stretch</div>
+                  <div class="field">
+                    <div class="lbl">When</div>7:30 AM
+                    <div class="chips">
+                      <span class="chip on">Specific time</span>
+                      <span class="chip">Anytime before</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="lbl">Repeat</div>
+                    <div class="chips">
+                      <span class="chip on">Daily</span>
+                      <span class="chip">Weekly</span>
+                      <span class="chip">Monthly</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="spacer"></div>
+                <button class="btn" type="button">Save</button>
+                <button class="btn ghost" type="button">Skip for now</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-wrap">
+            <div class="step-label">4 · Alerts (new, full screen)</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="hero-icon">🔔</div>
+                <p class="title" style="text-align:center;margin-top:18px;font-size:22px">Allow alerts?</p>
+                <p class="body" style="text-align:center">You get a ping at the time you set.</p>
+                <div class="spacer"></div>
+                <button class="btn" type="button">Allow</button>
+                <button class="btn ghost" type="button">Not now</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-wrap">
+            <div class="step-label">5 · Profile (existing)</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="wm" style="font-size:18px">d<span class="dot"></span>ally</div>
+                <div class="hero-icon">👤</div>
+                <p class="title" style="margin-top:18px">Your profile</p>
+                <p class="body">Keep your habits and history on every phone.</p>
+                <div class="spacer"></div>
+                <div class="stack">
+                  <button class="btn dark" type="button">Continue with Google</button>
+                  <button class="btn dark" type="button">Continue with Apple</button>
+                  <button class="btn ghost" type="button">Continue without an account</button>
+                </div>
+                <p class="body" style="text-align:center;font-size:11px;margin-top:8px">Everything stays on this phone. You can sign in later.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== D ========== -->
+      <section class="option" id="d">
+        <div class="option-head">
+          <div>
+            <h2>D - Minimal insert</h2>
+            <p class="meta">
+              Smallest change: one new screen between Welcome and Profile. Alerts stay as today’s sheet after first save (or right after this step). Fastest to ship.
+            </p>
+            <p class="flow">Welcome → First reminder → Profile → (alerts sheet if needed)</p>
+          </div>
+          <div class="pick">
+            <input type="radio" name="choice" id="pick-d" value="D" />
+            <label for="pick-d">Choose D</label>
+          </div>
+        </div>
+        <div class="phones">
+          <div class="phone-wrap">
+            <div class="step-label">Welcome (existing)</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="wm">d<span class="dot"></span>ally</div>
+                <div class="tag">Daily consistency.</div>
+                <div class="lede">Show up every day.</div>
+                <div class="points">
+                  <div class="pt"><i style="background:var(--aqua)"></i>Create tasks…</div>
+                  <div class="pt"><i style="background:var(--mint)"></i>Mark them kept…</div>
+                  <div class="pt"><i style="background:var(--coral)"></i>See your consistency…</div>
+                </div>
+                <div class="spacer"></div>
+                <button class="btn" type="button">Start</button>
+                <button class="btn ghost" type="button">Skip</button>
+              </div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">Only new screen</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <p class="title" style="font-size:20px">Add one reminder</p>
+                <p class="body">So today isn’t empty when you land.</p>
+                <div class="stack">
+                  <div class="field"><div class="lbl">Name</div>Take vitamins</div>
+                  <div class="field"><div class="lbl">When</div>9:00 AM · Daily</div>
+                </div>
+                <div class="spacer"></div>
+                <button class="btn" type="button">Save &amp; continue</button>
+                <button class="btn ghost" type="button">Skip</button>
+              </div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">Profile (existing)</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="wm" style="font-size:18px">d<span class="dot"></span>ally</div>
+                <div class="hero-icon">👤</div>
+                <p class="title" style="margin-top:18px">Your profile</p>
+                <p class="body">Keep your habits and history on every phone.</p>
+                <div class="spacer"></div>
+                <button class="btn dark" type="button">Continue with Google</button>
+                <button class="btn dark" type="button">Continue with Apple</button>
+                <button class="btn ghost" type="button">Continue without an account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== B ========== -->
+      <section class="option" id="b">
+        <div class="option-head">
+          <div>
+            <h2>B - Spotlights on live Day</h2>
+            <p class="meta">
+              Dtunee-style coach marks: finish Welcome + Profile first, then dim the real Day UI and point at controls. Feels modern; more engineering (anchors, skip, don’t block use).
+            </p>
+            <p class="flow">Welcome → Profile → Day + tip on + → tip on a task → tip on Calendar tab</p>
+          </div>
+          <div class="pick">
+            <input type="radio" name="choice" id="pick-b" value="B" />
+            <label for="pick-b">Choose B</label>
+          </div>
+        </div>
+        <div class="phones">
+          <div class="phone-wrap">
+            <div class="step-label">After profile · tip 1/3</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen" style="padding-bottom:12px">
+                <div class="day-top"><strong>Today</strong><div class="plus">+</div></div>
+                <div class="section">Next</div>
+                <div class="task"><div class="swatch"></div><div><b>Morning stretch</b><span>7:30 AM</span></div></div>
+                <div class="tabs"><div class="active">Day</div><div>Calendar</div><div>Profile</div></div>
+              </div>
+              <div class="hole" style="top:36px;right:14px;width:36px;height:36px;border-radius:50%"></div>
+              <div class="tip" style="top:84px;right:12px">
+                <div class="n">1 / 3</div>
+                Tap <b>+</b> to add a daily reminder.
+                <div><button class="cta" type="button">Next</button></div>
+              </div>
+              <div class="x">×</div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">tip 2/3</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen" style="padding-bottom:12px">
+                <div class="day-top"><strong>Today</strong><div class="plus">+</div></div>
+                <div class="section">Next</div>
+                <div class="task"><div class="swatch"></div><div><b>Morning stretch</b><span>7:30 AM · tap to mark kept</span></div></div>
+                <div class="tabs"><div class="active">Day</div><div>Calendar</div><div>Profile</div></div>
+              </div>
+              <div class="hole" style="top:78px;left:14px;right:14px;height:62px"></div>
+              <div class="tip" style="top:160px;left:16px">
+                <div class="n">2 / 3</div>
+                Tap a task to mark kept, missed, or skip.
+                <div><button class="cta" type="button">Next</button></div>
+              </div>
+              <div class="x">×</div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">tip 3/3</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen" style="padding-bottom:12px">
+                <div class="day-top"><strong>Today</strong><div class="plus">+</div></div>
+                <div class="section">Next</div>
+                <div class="task"><div class="swatch"></div><div><b>Morning stretch</b><span>7:30 AM</span></div></div>
+                <div class="tabs"><div class="active">Day</div><div>Calendar</div><div>Profile</div></div>
+              </div>
+              <div class="hole" style="bottom:10px;left:28%;width:30%;height:36px;border-radius:10px"></div>
+              <div class="tip" style="bottom:58px;left:16px;right:16px;width:auto">
+                <div class="n">3 / 3</div>
+                Calendar shows which days you kept.
+                <div><button class="cta" type="button">OK</button></div>
+              </div>
+              <div class="x">×</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== C ========== -->
+      <section class="option" id="c">
+        <div class="option-head">
+          <div>
+            <h2>C - Bottom sheets on Day</h2>
+            <p class="meta">
+              FinX-style large bottom cards over a dimmed Day. Same teaching as B, less precise pointing. Easy to dismiss; good if spotlights feel heavy.
+            </p>
+            <p class="flow">Welcome → Profile → Day sheets: “Your day” → “Add with +” → “Allow alerts?”</p>
+          </div>
+          <div class="pick">
+            <input type="radio" name="choice" id="pick-c" value="C" />
+            <label for="pick-c">Choose C</label>
+          </div>
+        </div>
+        <div class="phones">
+          <div class="phone-wrap">
+            <div class="step-label">Sheet 1 · welcome to Day</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="day-top"><strong>Today</strong><div class="plus">+</div></div>
+                <div class="section">Later</div>
+                <div class="task" style="opacity:.45"><div class="swatch"></div><div><b>Empty day</b><span>Add something</span></div></div>
+                <div class="tabs"><div class="active">Day</div><div>Calendar</div><div>Profile</div></div>
+              </div>
+              <div class="veil"></div>
+              <div class="sheet">
+                <h3>This is your day</h3>
+                <p>Reminders for this date show up here. Past days stay editable.</p>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="color:var(--dim);font-size:11px">1 of 3</span>
+                  <button class="btn" type="button" style="padding:8px 16px;width:auto">Next</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">Sheet 2 · add</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="day-top"><strong>Today</strong><div class="plus">+</div></div>
+                <div class="tabs" style="margin-top:auto"><div class="active">Day</div><div>Calendar</div><div>Profile</div></div>
+              </div>
+              <div class="veil"></div>
+              <div class="sheet">
+                <h3>Add your first reminder</h3>
+                <p>Tap + anytime. Set a clock time or “anytime before.”</p>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="color:var(--dim);font-size:11px">2 of 3</span>
+                  <button class="btn" type="button" style="padding:8px 16px;width:auto">Next</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">Sheet 3 · alerts</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="day-top"><strong>Today</strong><div class="plus">+</div></div>
+                <div class="tabs" style="margin-top:auto"><div class="active">Day</div><div>Calendar</div><div>Profile</div></div>
+              </div>
+              <div class="veil"></div>
+              <div class="sheet">
+                <h3>Allow alerts?</h3>
+                <p>You get a ping at the time you set.</p>
+                <button class="btn" type="button">Allow</button>
+                <button class="btn ghost" type="button">Not now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== E ========== -->
+      <section class="option" id="e">
+        <div class="option-head">
+          <div>
+            <h2>E - Optional widget howto (add-on)</h2>
+            <p class="meta">
+              BetterSleep-style numbered Home Screen steps. <strong>Not</strong> a replacement for A-D - only an optional path after setup (“Add widget”) for people who want the Lock/Home widget. Skip with ×.
+            </p>
+            <p class="flow">…after Profile → optional “Add widget?” → 4 iOS steps → Done</p>
+          </div>
+          <div class="pick">
+            <input type="radio" name="choice" id="pick-e" value="E" />
+            <label for="pick-e">Choose E (+ pair with A or D)</label>
+          </div>
+        </div>
+        <div class="phones">
+          <div class="phone-wrap">
+            <div class="step-label">Offer</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="howto-art"><div><div class="big">⊞</div>d·ally on Home Screen</div></div>
+                <p class="title" style="font-size:18px">Add widget to Home Screen</p>
+                <p class="body">See today’s reminders without opening the app.</p>
+                <div class="spacer"></div>
+                <div class="dots"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+                <button class="btn" type="button">Show me how</button>
+                <button class="btn ghost" type="button">Not now</button>
+              </div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">Step 1</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="howto-art"><div><div class="big">👆</div>Touch and hold Home Screen until apps jiggle</div></div>
+                <p class="title" style="font-size:16px">Step 1</p>
+                <p class="body">Touch and hold the Home Screen until your apps jiggle.</p>
+                <div class="spacer"></div>
+                <div class="dots"><span></span><span class="on"></span><span></span><span></span><span></span></div>
+                <button class="btn" type="button">Next</button>
+                <div class="x" style="position:relative;margin:8px auto 0">×</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">Step 2</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="howto-art"><div><div class="big">＋</div>Tap + in the corner</div></div>
+                <p class="title" style="font-size:16px">Step 2</p>
+                <p class="body">Tap the + button, then find d·ally.</p>
+                <div class="spacer"></div>
+                <div class="dots"><span></span><span></span><span class="on"></span><span></span><span></span></div>
+                <button class="btn" type="button">Next</button>
+              </div>
+            </div>
+          </div>
+          <div class="phone-wrap">
+            <div class="step-label">Done</div>
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="screen">
+                <div class="howto-art"><div><div class="big">✓</div>Add Widget</div></div>
+                <p class="title" style="font-size:16px">Step 4</p>
+                <p class="body">Tap Add Widget, then Done.</p>
+                <div class="spacer"></div>
+                <div class="dots"><span></span><span></span><span></span><span></span><span class="on"></span></div>
+                <button class="btn" type="button">Done</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="choice">
+        <div id="chosen">Selected: <b>A - Straight setup path</b></div>
+        <div style="color:var(--dim);font-size:13px">Tell me the letter in chat and I’ll implement it.</div>
+      </footer>
+    </div>
+
+    <script>
+      const labels = {
+        A: "A - Straight setup path",
+        B: "B - Spotlights on live Day",
+        C: "C - Bottom sheets on Day",
+        D: "D - Minimal insert",
+        E: "E - Widget howto (add-on; pair with A or D)",
+      };
+      const out = document.getElementById("chosen");
+      document.querySelectorAll('input[name="choice"]').forEach((el) => {
+        el.addEventListener("change", () => {
+          out.innerHTML = "Selected: <b>" + labels[el.value] + "</b>";
+          document.querySelectorAll(".option").forEach((o) => o.classList.remove("rec"));
+          el.closest(".option").classList.add("rec");
+        });
+      });
+    </script>
+  </body>
+</html>

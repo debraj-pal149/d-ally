@@ -12,6 +12,13 @@ struct DayView: View {
     @State private var stopTarget: DailyTask?
     @State private var confirmStop = false
 
+    init(day: Date) {
+        self.day = day
+        let dayKey = day.localDayKey
+        _logs = Query(filter: #Predicate<TaskDayLog> { $0.dayKey == dayKey })
+        _bookmarks = Query(filter: #Predicate<DayBookmark> { $0.dayKey == dayKey })
+    }
+
     private var dayBookmarks: [DayBookmark] {
         DayBookmark.live(on: day, in: bookmarks)
     }

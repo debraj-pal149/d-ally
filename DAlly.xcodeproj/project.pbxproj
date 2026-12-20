@@ -67,6 +67,11 @@
 		ACC8E0C28E8DA3D6476665E1 /* PreviewSampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 568A7D08FF7A7C100999AE7E /* PreviewSampleData.swift */; };
 		B3693F714723BD53FB750CFB /* ConfirmDoneButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C03A81FCBA60C49B9C4B98 /* ConfirmDoneButton.swift */; };
 		BB96CE2B2C5C560061C31571 /* MonthCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61C944A774CE2898CFA29BD4 /* MonthCalendarView.swift */; };
+		C20200000000000000000001 /* YearCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20200000000000000000011 /* YearCalendarView.swift */; };
+		C20200000000000000000002 /* TaskCreationFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20200000000000000000012 /* TaskCreationFlowView.swift */; };
+		C20200000000000000000003 /* TaskPresetCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20200000000000000000013 /* TaskPresetCatalog.swift */; };
+		C20400000000000000000001 /* TaskAlarmSchedulingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20400000000000000000011 /* TaskAlarmSchedulingService.swift */; };
+		C20400000000000000000002 /* DallyAlarm.wav in Resources */ = {isa = PBXBuildFile; fileRef = C20400000000000000000012 /* DallyAlarm.wav */; };
 		C1E2ED954BAA8D3F3174A0F3 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70DB51281383A67D596E553 /* WelcomeView.swift */; };
 		C6A9F7675143D4F88F18BD6C /* DaySectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2A8DD37B4DD540E8D5C419 /* DaySectionHeader.swift */; };
 		CC590C6400F7226B3D7C937F /* OverdueReminderMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFD39DC5A4C5E2B17B7F23AD /* OverdueReminderMode.swift */; };
@@ -219,6 +224,11 @@
 		568A7D08FF7A7C100999AE7E /* PreviewSampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSampleData.swift; sourceTree = "<group>"; };
 		571CD3829D85311D5626CD79 /* DAlly.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DAlly.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		61C944A774CE2898CFA29BD4 /* MonthCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthCalendarView.swift; sourceTree = "<group>"; };
+		C20200000000000000000011 /* YearCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearCalendarView.swift; sourceTree = "<group>"; };
+		C20200000000000000000012 /* TaskCreationFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskCreationFlowView.swift; sourceTree = "<group>"; };
+		C20200000000000000000013 /* TaskPresetCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskPresetCatalog.swift; sourceTree = "<group>"; };
+		C20400000000000000000011 /* TaskAlarmSchedulingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskAlarmSchedulingService.swift; sourceTree = "<group>"; };
+		C20400000000000000000012 /* DallyAlarm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = DallyAlarm.wav; sourceTree = "<group>"; };
 		67FC4DC9F49EA156E498860A /* Date+LocalDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Date+LocalDay.swift"; sourceTree = "<group>"; };
 		6A903D0EE342EBCC39D3E2B3 /* DayPagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayPagerView.swift; sourceTree = "<group>"; };
 		6B77B5EC33FDAE320B72A283 /* TimeOfDayPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeOfDayPicker.swift; sourceTree = "<group>"; };
@@ -425,6 +435,7 @@
 		678D36890D3E4766E9D13966 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				C20400000000000000000012 /* DallyAlarm.wav */,
 				AE604458A0D69F4FE64113B6 /* Fonts */,
 			);
 			path = Resources;
@@ -503,6 +514,7 @@
 				042101E79B3FBCE09143E42E /* DeepLinkRouter.swift */,
 				1C48DD13340227DC08F40451 /* NotificationPermissionService.swift */,
 				8DBAF7FB4CFF78C1982D8F39 /* NotificationSchedulingService.swift */,
+				C20400000000000000000011 /* TaskAlarmSchedulingService.swift */,
 				3A3BAFDB21B446A98B355409 /* QuietHoursService.swift */,
 				F69D666107838D19BE06F7D0 /* TaskOccurrenceService.swift */,
 				F50000000000000000000027 /* WeeklyReviewAnalysis.swift */,
@@ -517,6 +529,7 @@
 				C027FF6DCFD5303ACAF084B0 /* DayDetailSheet.swift */,
 				61C944A774CE2898CFA29BD4 /* MonthCalendarView.swift */,
 				CC7ED440DFF9AD760497B0AA /* MonthGridView.swift */,
+				C20200000000000000000011 /* YearCalendarView.swift */,
 				F50000000000000000000028 /* WeeklyReviewSheet.swift */,
 			);
 			path = Calendar;
@@ -645,7 +658,9 @@
 				15DDE50A018CAE52915CF28C /* OverdueReminderPicker.swift */,
 				0BCF2065418D875C79F8CFB5 /* PriorityPicker.swift */,
 				F4BFABE38A101D4C8F7957AE /* ScheduleKindPicker.swift */,
+				C20200000000000000000012 /* TaskCreationFlowView.swift */,
 				A762BDDF4A7EDED1BC46ABF2 /* TaskEditorView.swift */,
+				C20200000000000000000013 /* TaskPresetCatalog.swift */,
 				6B77B5EC33FDAE320B72A283 /* TimeOfDayPicker.swift */,
 			);
 			path = TaskEditor;
@@ -770,6 +785,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C20400000000000000000002 /* DallyAlarm.wav in Resources */,
 				660FF23E2E0C8DEB441869AA /* Assets.xcassets in Resources */,
 				B69C24FDB134AD58EB8E856B /* Sora-Regular.ttf in Resources */,
 				E16EE2A70B50B779F6BD442B /* Sora-Medium.ttf in Resources */,
@@ -798,6 +814,7 @@
 				2608511B0AD1486DE37D94E5 /* DayDetailSheet.swift in Sources */,
 				BB96CE2B2C5C560061C31571 /* MonthCalendarView.swift in Sources */,
 				A3E6C70383C08B3D9DD89614 /* MonthGridView.swift in Sources */,
+				C20200000000000000000001 /* YearCalendarView.swift in Sources */,
 				8B83D7EE7BCD6C8D2F584B50 /* CompletionPromptSheet.swift in Sources */,
 				1440556BF54CFDB467D5D160 /* DayHeaderView.swift in Sources */,
 				4412BA0909C5CB7088BDDED8 /* DayPagerView.swift in Sources */,
@@ -826,7 +843,9 @@
 				97D51A978222520BDED6B90E /* OverdueReminderPicker.swift in Sources */,
 				05A27B39BC3FDB363BE97596 /* PriorityPicker.swift in Sources */,
 				3245ACB92DB129C133A69B63 /* ScheduleKindPicker.swift in Sources */,
+				C20200000000000000000002 /* TaskCreationFlowView.swift in Sources */,
 				F4D0D2C3B0EBF71877D55935 /* TaskEditorView.swift in Sources */,
+				C20200000000000000000003 /* TaskPresetCatalog.swift in Sources */,
 				9861C4F470648BF734CEA632 /* RepeatPicker.swift in Sources */,
 				58196CEF7BAD2CDE97BCFC37 /* TimeOfDayPicker.swift in Sources */,
 				2EAD2061B3F9BFB083D31F71 /* AppearanceMode.swift in Sources */,
@@ -853,6 +872,7 @@
 				87799B1B5FE107953616457F /* DeepLinkRouter.swift in Sources */,
 				563DFE9EBEDA0EB59A6A314A /* NotificationPermissionService.swift in Sources */,
 				7C220054C15048F3223D7903 /* NotificationSchedulingService.swift in Sources */,
+				C20400000000000000000001 /* TaskAlarmSchedulingService.swift in Sources */,
 				A7121969561B4BB702C75B03 /* QuietHoursService.swift in Sources */,
 				8B075E2770895B883CDC5DCE /* TaskOccurrenceService.swift in Sources */,
 				300056B0E339FFB504E8991C /* AppColors.swift in Sources */,

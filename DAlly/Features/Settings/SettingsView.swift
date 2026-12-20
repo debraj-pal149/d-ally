@@ -89,6 +89,13 @@ struct SettingsView: View {
                     Section("About") {
                         LabeledContent("App", value: AppCopy.brand)
                         LabeledContent("Version", value: "1.0.0")
+                        ShareLink(
+                            item: AppCopy.shareAppMessage,
+                            subject: Text(AppCopy.shareAppSubject)
+                        ) {
+                            Label(AppCopy.shareApp, systemImage: "square.and.arrow.up")
+                                .foregroundStyle(AppColors.aquaInk(scheme))
+                        }
                     }
                     .listRowBackground(settingsRowBackground)
 

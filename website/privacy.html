@@ -83,14 +83,18 @@
 
           <h2>Analytics</h2>
           <p>
-            The app sends product analytics to Mixpanel (for example, that the app opened, or that a
-            habit was marked kept) so we can see what works. Event payloads do not include the text
-            of your day notes. Analytics use a project token in the app. We do not sell this data.
+            The app and this website send product analytics to Mixpanel so we can see what works.
+            App events include actions such as opening the app or marking a habit kept. Website
+            events include page visits, traffic source, App Store button clicks, sections viewed,
+            scroll depth, and time actively spent on a page. Event payloads do not include the text
+            of your habits or day notes. We do not sell this data.
           </p>
           <p>
             If you are signed in, analytics may be linked to your account ID (the same ID Firebase
             uses for sync), so they are not fully anonymous in that case. If you use the app as a
-            guest, analytics are not tied to your Apple or Google account.
+            guest, analytics are not tied to your Apple or Google account. Website analytics use a
+            randomly generated browser identifier and may include standard technical information
+            such as device type, referring site, and IP-derived location.
           </p>
           <p>
             You can ask us to delete analytics tied to your signed-in account by emailing
@@ -179,5 +183,8 @@
         </footer>
       </div>
     </div>
+    <script src="https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js"></script>
+    <script src="js/mixpanel-config.js"></script>
+    <script src="js/analytics.js"></script>
   </body>
 </html>

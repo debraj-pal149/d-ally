@@ -5,6 +5,7 @@ import UserNotifications
 
 struct TaskEditorView: View {
     var taskId: UUID?
+    var initialName: String = ""
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -32,9 +33,14 @@ struct TaskEditorView: View {
     @State private var endDate = Date().startOfLocalDay
     @State private var overdueMode: OverdueReminderMode = .onceAfter30Minutes
     @State private var notificationsEnabled = true
+    @State private var alarmEnabled = false
+    @State private var alarmPreferenceCustomized = false
+    @State private var showAlarmToast = false
+    @State private var alarmToastDismissTask: Task<Void, Never>?
     @State private var confirmDelete = false
     @State private var confirmStop = false
     @State private var didLoad = false
+    @State private var priorityInteractionsEnabled = false
 
     private var existing: DailyTask? {
         guard let taskId else { return nil }
@@ -71,6 +77,7 @@ struct TaskEditorView: View {
                     Group {
                         Section {
                             GrowingNameField(placeholder: "Name", text: $name)
+                                .accessibilityIdentifier("taskEditor.name")
                         }
 
                         Section {
@@ -101,6 +108,14 @@ struct TaskEditorView: View {
 
                         Section("Priority") {
                             PriorityPicker(priority: $priority)
+                        }
+
+                        Section("Alarm") {
+                            Toggle("Alarm at task time", isOn: alarmToggle)
+                                .accessibilityIdentifier("taskEditor.alarm")
+                            Text("A stronger alert at the task time. High-priority tasks turn this on by default.")
+                                .font(AppTypography.caption)
+                                .foregroundStyle(AppColors.textSecondary(scheme))
                         }
 
                         Section("Duration") {
@@ -149,6 +164,9 @@ struct TaskEditorView: View {
             }
             .onAppear {
                 loadIfNeeded()
+                DispatchQueue.main.async {
+                    priorityInteractionsEnabled = true
+                }
                 Analytics.track("habit_editor_opened", [
                     "mode": taskId == nil ? "create" : "edit",
                 ])
@@ -160,6 +178,19 @@ struct TaskEditorView: View {
                     hour = 18
                     minute = 0
                 }
+            }
+            .onChange(of: priority) { _, newPriority in
+                guard priorityInteractionsEnabled else { return }
+                if !alarmPreferenceCustomized {
+                    alarmEnabled = newPriority == .high
+                }
+                if newPriority == .high, alarmEnabled {
+                    showHighPriorityAlarmToast()
+                    requestAlarmAuthorization()
+                }
+            }
+            .onDisappear {
+                alarmToastDismissTask?.cancel()
             }
             .alert(AppCopy.deleteTitle, isPresented: $confirmDelete) {
                 Button("Delete", role: .destructive, action: deleteTask)
@@ -174,36 +205,36 @@ struct TaskEditorView: View {
                 Text(AppCopy.stopBody)
             }
         }
+        .overlay(alignment: .bottom) {
+            if showAlarmToast {
+                Label("Alarm turned on for high-priority tasks", systemImage: "alarm.fill")
+                    .font(AppTypography.captionSemibold)
+                    .foregroundStyle(AppColors.textPrimary(scheme))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(AppColors.bgElevated(scheme), in: Capsule())
+                    .overlay {
+                        Capsule().stroke(AppColors.aqua.opacity(0.34), lineWidth: 1)
+                    }
+                    .shadow(color: AppColors.textPrimary(scheme).opacity(0.14), radius: 12, y: 5)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 24)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .accessibilityAddTraits(.isStaticText)
+                    .accessibilityIdentifier("taskEditor.alarmToast")
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: showAlarmToast)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color(.systemGroupedBackground))
     }
 
     private var createHeader: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(AppCopy.reminderIntro)
-                .font(AppTypography.footnote)
-                .foregroundStyle(AppColors.textSecondary(scheme))
-                .fixedSize(horizontal: false, vertical: true)
-
-            Button {
-                let day = router.selectedDay
-                dismiss()
-                DispatchQueue.main.async {
-                    router.openBookmarkEditor(bookmarkId: nil, day: day)
-                }
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: "bookmark.fill")
-                    Text(AppCopy.createDayBookmark)
-                        .multilineTextAlignment(.leading)
-                }
-                .font(AppTypography.secondary(14, weight: .semibold))
-                .foregroundStyle(AppColors.aquaInk(scheme))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 22)
-        }
+        Text(AppCopy.reminderIntro)
+            .font(AppTypography.footnote)
+            .foregroundStyle(AppColors.textSecondary(scheme))
+            .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 18)
@@ -233,7 +264,10 @@ struct TaskEditorView: View {
             endDate = task.endDate ?? Date().startOfLocalDay
             overdueMode = task.overdueMode
             notificationsEnabled = task.notificationsEnabled
+            alarmPreferenceCustomized = task.alarmPreferenceCustomized
+            alarmEnabled = task.usesAlarm
         } else {
+            name = initialName
             let assignment = ColorAssignmentService.nextUnused(existing: tasks)
             colorHex = assignment.colorHex
             markPattern = assignment.pattern
@@ -272,6 +306,8 @@ struct TaskEditorView: View {
         task.endDate = untilStopped ? nil : endDate.startOfLocalDay
         task.overdueMode = overdueMode
         task.notificationsEnabled = notificationsEnabled
+        task.alarmEnabled = alarmEnabled
+        task.alarmPreferenceCustomized = alarmPreferenceCustomized
         let now = Date()
         task.updatedAt = now
         task.isStopped = false
@@ -295,6 +331,37 @@ struct TaskEditorView: View {
                     await MainActor.run { router.showNotificationPriming = true }
                 }
             }
+        }
+    }
+
+    private var alarmToggle: Binding<Bool> {
+        Binding(
+            get: { alarmEnabled },
+            set: { enabled in
+                alarmPreferenceCustomized = true
+                alarmEnabled = enabled
+                if enabled { requestAlarmAuthorization() }
+            }
+        )
+    }
+
+    private func showHighPriorityAlarmToast() {
+        alarmToastDismissTask?.cancel()
+        showAlarmToast = true
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: "Alarm turned on for high-priority tasks"
+        )
+        alarmToastDismissTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            showAlarmToast = false
+        }
+    }
+
+    private func requestAlarmAuthorization() {
+        Task {
+            _ = await TaskAlarmSchedulingService.shared.requestAuthorizationIfNeeded()
         }
     }
 

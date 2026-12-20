@@ -17,6 +17,23 @@ struct CompletionPromptSheet: View {
     @State private var noteSaveTask: Task<Void, Never>?
     @FocusState private var noteFocused: Bool
 
+    init(taskId: UUID, day: Date) {
+        self.taskId = taskId
+        self.day = day
+
+        let calendar = Calendar.current
+        let components = calendar.dateComponents([.year, .month], from: day)
+        let monthStart = calendar.date(from: components)?.startOfLocalDay ?? day.startOfLocalDay
+        let nextMonth = calendar.date(byAdding: .month, value: 1, to: monthStart) ?? monthStart.addingLocalDays(32)
+        let firstDayKey = monthStart.localDayKey
+        let lastDayKey = nextMonth.addingLocalDays(-1).localDayKey
+
+        _tasks = Query(filter: #Predicate<DailyTask> { $0.id == taskId })
+        _logs = Query(filter: #Predicate<TaskDayLog> {
+            $0.taskId == taskId && $0.dayKey >= firstDayKey && $0.dayKey <= lastDayKey
+        })
+    }
+
     private var task: DailyTask? { tasks.first { $0.id == taskId } }
 
     private var status: DayLogStatus? {

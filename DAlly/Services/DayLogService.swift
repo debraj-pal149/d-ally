@@ -5,6 +5,8 @@ import WidgetKit
 enum DayLogService {
     /// App wires this to Mixpanel; widget leaves it nil.
     nonisolated(unsafe) static var onAnalytics: ((String, String, Date) -> Void)?
+    /// App wires this to AlarmKit; widget leaves it nil and pings the app instead.
+    nonisolated(unsafe) static var onAlarmReschedule: (() -> Void)?
 
     static func log(for taskId: UUID, day: Date, logs: [TaskDayLog]) -> TaskDayLog? {
         let key = day.startOfLocalDay.localDayKey
@@ -163,8 +165,11 @@ enum DayLogService {
     }
 
     static func fetchLog(taskId: UUID, dayKey: String, in context: ModelContext) -> TaskDayLog? {
-        let all = (try? context.fetch(FetchDescriptor<TaskDayLog>())) ?? []
-        return all.first { $0.taskId == taskId && $0.dayKey == dayKey }
+        var descriptor = FetchDescriptor<TaskDayLog>(
+            predicate: #Predicate { $0.taskId == taskId && $0.dayKey == dayKey }
+        )
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
     }
 
     /// Widgets and alerts follow every change. The widget process cannot touch the app's
@@ -176,6 +181,7 @@ enum DayLogService {
         } else {
             SharedSettings.mirrorFromAppDefaults()
             NotificationSchedulingService.shared.rescheduleFromStore(context: context)
+            onAlarmReschedule?()
         }
     }
 }

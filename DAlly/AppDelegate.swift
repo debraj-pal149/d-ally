@@ -14,6 +14,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         UNUserNotificationCenter.current().delegate = self
         registerCategories()
         SharedSettings.mirrorFromAppDefaults()
+        DayLogService.onAlarmReschedule = {
+            TaskAlarmSchedulingService.shared.rescheduleFromStore()
+        }
         observeWidgetReschedule()
         BGTaskScheduler.shared.register(forTaskWithIdentifier: NotificationIDs.bgRefresh, using: nil) { task in
             Self.handleRefresh(task as! BGAppRefreshTask)
@@ -33,13 +36,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
+        Analytics.appDidBecomeActive()
         scheduleBackgroundRefresh()
         SharedSettings.mirrorFromAppDefaults()
         NotificationSchedulingService.shared.rescheduleFromStore()
+        TaskAlarmSchedulingService.shared.rescheduleFromStore()
         WidgetCenter.shared.reloadAllTimelines()
         Task { @MainActor in
             SyncEngine.shared.pushNow()
         }
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        Analytics.flush()
     }
 
     /// The widget writes to the shared store and pings here so alerts follow.
@@ -51,6 +60,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             { _, _, _, _, _ in
                 DispatchQueue.main.async {
                     NotificationSchedulingService.shared.rescheduleFromStore()
+                    TaskAlarmSchedulingService.shared.rescheduleFromStore()
                     Task { @MainActor in
                         SyncEngine.shared.pushNow()
                     }

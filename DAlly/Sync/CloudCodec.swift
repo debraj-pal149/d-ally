@@ -22,6 +22,8 @@ struct CloudHabit: Equatable {
     var updatedAt: Date
     var sortOrder: Int
     var notificationsEnabled: Bool
+    var alarmEnabled: Bool
+    var alarmPreferenceCustomized: Bool
     var repeatKind: String
     var repeatIntervalDays: Int
     var weeklyWeekdaysMask: Int
@@ -49,7 +51,7 @@ struct CloudBookmark: Equatable {
 }
 
 enum CloudCodec {
-    static let schemaVersion = 1
+    static let schemaVersion = 2
 
     static func habit(from task: DailyTask) -> [String: Any] {
         var data: [String: Any] = [
@@ -71,6 +73,8 @@ enum CloudCodec {
             "updatedAt": task.updatedAt,
             "sortOrder": task.sortOrder,
             "notificationsEnabled": task.notificationsEnabled,
+            "alarmEnabled": task.alarmEnabled,
+            "alarmPreferenceCustomized": task.alarmPreferenceCustomized,
             "repeatKind": task.repeatKind,
             "repeatIntervalDays": task.repeatIntervalDays,
             "weeklyWeekdaysMask": task.weeklyWeekdaysMask,
@@ -152,11 +156,13 @@ enum CloudCodec {
                 windowEndHour: 0, windowEndMinute: 0, priority: PriorityLevel.normal.rawValue, colorHex: "#2CD4FF",
                 markPattern: MarkPattern.solid.rawValue, startDay: "", endDay: nil, isStopped: true,
                 overdueReminderMode: OverdueReminderMode.onceAfter30Minutes.rawValue, createdAt: updatedAt,
-                updatedAt: updatedAt, sortOrder: 0, notificationsEnabled: false, repeatKind: RepeatKind.daily.rawValue,
+                updatedAt: updatedAt, sortOrder: 0, notificationsEnabled: false,
+                alarmEnabled: false, alarmPreferenceCustomized: false, repeatKind: RepeatKind.daily.rawValue,
                 repeatIntervalDays: 2, weeklyWeekdaysMask: 0, deletedAt: deletedAt
             )
         }
         guard let name = data["name"] as? String, let startDay = data["startDay"] as? String else { return nil }
+        let priority = data["priority"] as? String ?? PriorityLevel.normal.rawValue
         return CloudHabit(
             id: id,
             name: name,
@@ -166,7 +172,7 @@ enum CloudCodec {
             minute: int(data["minute"]) ?? 0,
             windowEndHour: int(data["windowEndHour"]) ?? 0,
             windowEndMinute: int(data["windowEndMinute"]) ?? 0,
-            priority: data["priority"] as? String ?? PriorityLevel.normal.rawValue,
+            priority: priority,
             colorHex: data["colorHex"] as? String ?? "#2CD4FF",
             markPattern: data["markPattern"] as? String ?? MarkPattern.solid.rawValue,
             startDay: startDay,
@@ -179,6 +185,8 @@ enum CloudCodec {
             updatedAt: updatedAt,
             sortOrder: int(data["sortOrder"]) ?? 0,
             notificationsEnabled: data["notificationsEnabled"] as? Bool ?? true,
+            alarmEnabled: data["alarmEnabled"] as? Bool ?? (priority == PriorityLevel.high.rawValue),
+            alarmPreferenceCustomized: data["alarmPreferenceCustomized"] as? Bool ?? false,
             repeatKind: data["repeatKind"] as? String ?? RepeatKind.daily.rawValue,
             repeatIntervalDays: int(data["repeatIntervalDays"]) ?? 2,
             weeklyWeekdaysMask: int(data["weeklyWeekdaysMask"]) ?? 0,
@@ -249,6 +257,8 @@ enum CloudCodec {
         task.updatedAt = cloud.updatedAt
         task.sortOrder = cloud.sortOrder
         task.notificationsEnabled = cloud.notificationsEnabled
+        task.alarmEnabled = cloud.alarmEnabled
+        task.alarmPreferenceCustomized = cloud.alarmPreferenceCustomized
         task.repeatKind = cloud.repeatKind
         task.repeatIntervalDays = cloud.repeatIntervalDays
         task.weeklyWeekdaysMask = cloud.weeklyWeekdaysMask

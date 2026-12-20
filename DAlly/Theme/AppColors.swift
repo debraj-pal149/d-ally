@@ -45,6 +45,23 @@ enum AppColors {
         scheme == .dark ? Color(hex: "#5EE1FF") : Color(hex: "#0A6F88")
     }
 
+    /// High-emphasis fill for the primary action on choice screens.
+    static func primaryCTA(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#39DBFF") : Color(hex: "#20CFF5")
+    }
+
+    static func primaryCTAForeground(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#062831") : Color(hex: "#05323C")
+    }
+
+    static func primaryCTAIconFill(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#073743") : Color(hex: "#063640")
+    }
+
+    static func primaryCTAIconForeground(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#FFFFFF") : Color(hex: "#FFFFFF")
+    }
+
     static func coolGlass(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? Color(hex: "#2CD4FF").opacity(0.07) : Color(hex: "#2CD4FF").opacity(0.08)
     }

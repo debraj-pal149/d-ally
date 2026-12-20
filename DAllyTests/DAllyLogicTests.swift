@@ -422,6 +422,29 @@ final class DayLogIndependenceTests: XCTestCase {
 
 final class SchedulingLogicTests: XCTestCase {
     @MainActor
+    func testHighPriorityOnTimeAlertUsesAlarmFallback() {
+        let task = DailyTask(
+            name: "Important",
+            scheduleKind: .fixedTime,
+            hour: 21,
+            minute: 0,
+            priority: .high,
+            colorHex: "#2CD4FF"
+        )
+        let day = Date().startOfLocalDay
+        let now = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: day)!
+        let onTime = NotificationSchedulingService.shared.notifications(
+            for: task,
+            day: day,
+            dayKey: day.localDayKey,
+            now: now
+        ).first { $0.kind == "ontime" }
+
+        XCTAssertNotNil(onTime)
+        XCTAssertTrue(onTime?.isAlarmFallback == true)
+    }
+
+    @MainActor
     func testNoHourliesInsideQuietHours() {
         // Ensure QuietHoursService matches AppDefaults (prior tests may disable quiet hours).
         let d = UserDefaults.standard
@@ -641,6 +664,8 @@ final class CloudCodecTests: XCTestCase {
             repeatKind: .weekly,
             weeklyWeekdaysMask: 0b0101010
         )
+        task.alarmEnabled = false
+        task.alarmPreferenceCustomized = true
         let data = CloudCodec.habit(from: task)
         let cloud = CloudCodec.decodeHabit(data)
         XCTAssertNotNil(cloud)
@@ -656,8 +681,22 @@ final class CloudCodecTests: XCTestCase {
         XCTAssertEqual(copy.endDate, start.addingLocalDays(40))
         XCTAssertEqual(copy.repeatCadence, .weekly)
         XCTAssertEqual(copy.weeklyWeekdaysMask, 0b0101010)
+        XCTAssertFalse(copy.usesAlarm)
+        XCTAssertTrue(copy.alarmPreferenceCustomized)
         XCTAssertEqual(copy.updatedAt, task.updatedAt)
         XCTAssertNil(cloud?.deletedAt)
+    }
+
+    func testAlarmDefaultsFollowPriorityUntilCustomized() {
+        let task = DailyTask(name: "Important", priority: .normal, colorHex: "#2CD4FF")
+        XCTAssertFalse(task.usesAlarm)
+
+        task.priorityLevel = .high
+        XCTAssertTrue(task.usesAlarm)
+
+        task.alarmPreferenceCustomized = true
+        task.alarmEnabled = false
+        XCTAssertFalse(task.usesAlarm)
     }
 
     func testHabitSoftDeleteRoundTrip() {
@@ -1004,5 +1043,24 @@ final class DayCoachTests: XCTestCase {
         )
         XCTAssertEqual(analysis.weekComparisonText, "Up 20% from last week")
         XCTAssertFalse(analysis.weekComparisonText?.contains("point") == true)
+    }
+}
+
+final class AnalyticsIdentityTests: XCTestCase {
+    func testInstallUUIDIsStableUntilTheStoreIsCleared() {
+        let suite = "analytics.identity.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+
+        let first = Analytics.installUUID(in: defaults)
+        let second = Analytics.installUUID(in: defaults)
+        XCTAssertFalse(first.isEmpty)
+        XCTAssertEqual(first, second)
+        XCTAssertEqual(defaults.string(forKey: Analytics.installUUIDKey), first)
+
+        defaults.removeObject(forKey: Analytics.installUUIDKey)
+        let afterClear = Analytics.installUUID(in: defaults)
+        XCTAssertNotEqual(afterClear, first)
+        defaults.removePersistentDomain(forName: suite)
     }
 }

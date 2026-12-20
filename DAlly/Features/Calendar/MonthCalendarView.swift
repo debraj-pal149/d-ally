@@ -1,6 +1,11 @@
 import SwiftUI
 import SwiftData
 
+private enum CalendarDisplayMode {
+    case month
+    case year
+}
+
 struct MonthCalendarView: View {
     @Environment(DeepLinkRouter.self) private var router
     @Environment(\.colorScheme) private var scheme
@@ -14,6 +19,7 @@ struct MonthCalendarView: View {
     @State private var focusBookmarks = false
     @State private var showWeeklyReview = false
     @State private var weeklyReviewSource: WeekReviewSource = .banner
+    @State private var displayMode: CalendarDisplayMode = .month
 
     private var hasLiveBookmarks: Bool {
         bookmarks.contains(where: \.isLive)
@@ -39,29 +45,7 @@ struct MonthCalendarView: View {
                         .padding(.top, 8)
                         .padding(.bottom, 8)
 
-                    MonthGridView(
-                        month: router.calendarMonth,
-                        selectedDay: selectedDay,
-                        tasks: tasks,
-                        logs: logs,
-                        bookmarks: bookmarks,
-                        marksMode: marksMode,
-                        focusedTaskIds: focusedTaskIds,
-                        focusBookmarks: focusBookmarks
-                    ) { day in
-                        selectedDay = day
-                        showDetail = true
-                        Analytics.track("calendar_day_opened")
-                    }
-                    .padding(10)
-                    .background {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(AppColors.rowFill(scheme).opacity(0.55))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                    .stroke(AppColors.aqua.opacity(0.16), lineWidth: 1)
-                            }
-                    }
+                    calendarContent
                     .padding(.horizontal, 12)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -112,6 +96,55 @@ struct MonthCalendarView: View {
         }
     }
 
+    @ViewBuilder
+    private var calendarContent: some View {
+        switch displayMode {
+        case .month:
+            MonthGridView(
+                month: router.calendarMonth,
+                selectedDay: selectedDay,
+                tasks: tasks,
+                logs: logs,
+                bookmarks: bookmarks,
+                marksMode: marksMode,
+                focusedTaskIds: focusedTaskIds,
+                focusBookmarks: focusBookmarks
+            ) { day in
+                selectedDay = day
+                showDetail = true
+                Analytics.track("calendar_day_opened")
+            }
+            .padding(10)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(AppColors.rowFill(scheme).opacity(0.55))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .stroke(AppColors.aqua.opacity(0.16), lineWidth: 1)
+                    }
+            }
+            .accessibilityIdentifier("calendar.monthOverview")
+            .simultaneousGesture(monthZoomGesture)
+            .transition(.scale(scale: 1.08).combined(with: .opacity))
+
+        case .year:
+            YearCalendarView(
+                year: router.calendarMonth,
+                tasks: tasks,
+                logs: logs,
+                bookmarks: bookmarks,
+                marksMode: marksMode,
+                focusedTaskIds: focusedTaskIds,
+                focusBookmarks: focusBookmarks
+            ) { month in
+                router.calendarMonth = month
+                setDisplayMode(.month)
+            }
+            .simultaneousGesture(yearZoomGesture)
+            .transition(.scale(scale: 0.88).combined(with: .opacity))
+        }
+    }
+
     private var marksModeToggle: some View {
         HStack(spacing: 2) {
             ForEach(CalendarMarksMode.allCases) { mode in
@@ -150,36 +183,107 @@ struct MonthCalendarView: View {
     }
 
     private var header: some View {
-        HStack {
+        HStack(spacing: 0) {
             Button {
-                router.calendarMonth = Calendar.current.date(byAdding: .month, value: -1, to: router.calendarMonth) ?? router.calendarMonth
+                shiftCalendar(-1)
             } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                Image(systemName: "chevron.left").frame(width: 36, height: 44)
             }
-            Spacer()
-            Text(TimeDisplay.monthYear(router.calendarMonth))
+            .accessibilityIdentifier("calendar.previous")
+            Spacer(minLength: 0)
+            Button {
+                setDisplayMode(displayMode == .month ? .year : .month)
+            } label: {
+                HStack(spacing: 6) {
+                    Text(headerTitle)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.68)
+                    Image(systemName: displayMode == .month ? "rectangle.grid.3x2" : "calendar")
+                        .font(.caption.weight(.semibold))
+                }
                 .font(AppTypography.screenTitle)
-            Spacer()
-            Button {
-                router.calendarMonth = Calendar.current.date(byAdding: .month, value: 1, to: router.calendarMonth) ?? router.calendarMonth
-            } label: {
-                Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                .foregroundStyle(AppColors.textPrimary(scheme))
+                .layoutPriority(1)
             }
-            Button("Today") {
+            .buttonStyle(.plain)
+            .accessibilityLabel(displayMode == .month ? "Show year overview" : "Show month overview")
+            .accessibilityIdentifier("calendar.zoomToggle")
+            Spacer(minLength: 0)
+            Button {
+                shiftCalendar(1)
+            } label: {
+                Image(systemName: "chevron.right").frame(width: 36, height: 44)
+            }
+            .accessibilityIdentifier("calendar.next")
+            Button {
                 let today = Date().startOfLocalDay
                 router.calendarMonth = today
-                selectedDay = today
-                showDetail = true
+                if displayMode == .month {
+                    selectedDay = today
+                    showDetail = true
+                }
+            } label: {
+                Text(displayMode == .month ? "Today" : "This year")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.78)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .font(AppTypography.captionSemibold)
             .foregroundStyle(AppColors.aqua)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .background(AppColors.aqua.opacity(0.16), in: Capsule())
+            .layoutPriority(2)
+            .accessibilityIdentifier("calendar.today")
         }
         .padding(.horizontal, 6)
         .dallyGlass(cornerRadius: 22)
         .tint(AppColors.textPrimary(scheme))
+    }
+
+    private var headerTitle: String {
+        switch displayMode {
+        case .month:
+            TimeDisplay.monthYear(router.calendarMonth)
+        case .year:
+            router.calendarMonth.formatted(.dateTime.year())
+        }
+    }
+
+    private func shiftCalendar(_ direction: Int) {
+        let component: Calendar.Component = displayMode == .month ? .month : .year
+        router.calendarMonth = Calendar.current.date(
+            byAdding: component,
+            value: direction,
+            to: router.calendarMonth
+        ) ?? router.calendarMonth
+    }
+
+    private func setDisplayMode(_ mode: CalendarDisplayMode) {
+        guard displayMode != mode else { return }
+        Haptics.dayChange()
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
+            displayMode = mode
+        }
+        Analytics.track("calendar_zoom_changed", ["view": mode == .month ? "month" : "year"])
+    }
+
+    private var monthZoomGesture: some Gesture {
+        MagnifyGesture()
+            .onEnded { value in
+                if value.magnification < 0.82 {
+                    setDisplayMode(.year)
+                }
+            }
+    }
+
+    private var yearZoomGesture: some Gesture {
+        MagnifyGesture()
+            .onEnded { value in
+                if value.magnification > 1.18 {
+                    setDisplayMode(.month)
+                }
+            }
     }
 
     private var legendChips: some View {

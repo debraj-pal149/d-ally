@@ -4,7 +4,6 @@ import SwiftUI
 struct ContentRootView: View {
     @Environment(DeepLinkRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppStorageKey.hasCompletedOnboarding) private var hasCompletedOnboarding = false
     @AppStorage(AppStorageKey.welcomeSeen) private var welcomeSeen = false
     @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode = AppDefaults.appearanceMode
@@ -25,7 +24,11 @@ struct ContentRootView: View {
         }
         .preferredColorScheme(AppearanceMode(rawValue: appearanceMode)?.preferredColorScheme)
         .sheet(isPresented: $router.showTaskEditor) {
-            TaskEditorView(taskId: router.editingTaskId)
+            if let taskId = router.editingTaskId {
+                TaskEditorView(taskId: taskId)
+            } else {
+                TaskCreationFlowView()
+            }
         }
         .sheet(isPresented: $router.showBookmarkEditor) {
             BookmarkEditorView(bookmarkId: router.editingBookmarkId, day: router.bookmarkEditorDay)
@@ -54,16 +57,8 @@ struct ContentRootView: View {
                 router.apply(url: url)
             }
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                NotificationSchedulingService.shared.rescheduleFromStore(context: modelContext)
-            }
-            // Do not auto-jump selectedDay back to today on foreground/sheet cycles —
-            // that broke completing tasks on previous days. Use “Back to today” instead.
-        }
         .onAppear {
             Persistence.repairStoppedHabitsIfNeeded(in: modelContext)
-            NotificationSchedulingService.shared.rescheduleFromStore(context: modelContext)
             offerNotificationPermissionIfNeeded()
             if UserDefaults.standard.bool(forKey: "seedPreviewData") {
                 PreviewSampleData.seedIfNeeded(into: modelContext)
