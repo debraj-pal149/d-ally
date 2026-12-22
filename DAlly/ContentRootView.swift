@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UIKit
 
 struct ContentRootView: View {
     @Environment(DeepLinkRouter.self) private var router
@@ -7,6 +8,8 @@ struct ContentRootView: View {
     @AppStorage(AppStorageKey.hasCompletedOnboarding) private var hasCompletedOnboarding = false
     @AppStorage(AppStorageKey.welcomeSeen) private var welcomeSeen = false
     @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode = AppDefaults.appearanceMode
+    @State private var availableStoreVersion: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     private var auth: AuthService { AuthService.shared }
     private var sync: SyncEngine { SyncEngine.shared }
@@ -42,6 +45,25 @@ struct ContentRootView: View {
         .sheet(isPresented: mergeSheetShown) {
             MergeProgressSheet()
         }
+        .alert(AppCopy.updateAvailableTitle, isPresented: showStoreUpdate) {
+            Button(AppCopy.updateNow) {
+                if let version = availableStoreVersion {
+                    AppStoreUpdateService.rememberDismissed(storeVersion: version)
+                    Analytics.track("update_prompt_result", ["result": "update", "store_version": version])
+                }
+                UIApplication.shared.open(AppLinks.appStore)
+                availableStoreVersion = nil
+            }
+            Button(AppCopy.updateNotNow, role: .cancel) {
+                if let version = availableStoreVersion {
+                    AppStoreUpdateService.rememberDismissed(storeVersion: version)
+                    Analytics.track("update_prompt_result", ["result": "not_now", "store_version": version])
+                }
+                availableStoreVersion = nil
+            }
+        } message: {
+            Text(AppCopy.updateAvailableBody)
+        }
         .alert(AppCopy.profileMergeTitle, isPresented: mergeChoiceShown) {
             Button(AppCopy.profileMergeAdd) { auth.resolveMergeChoice(addLocal: true) }
             Button(AppCopy.profileMergeRemove, role: .destructive) { auth.resolveMergeChoice(addLocal: false) }
@@ -56,6 +78,12 @@ struct ContentRootView: View {
             if let url = note.object as? URL {
                 router.apply(url: url)
             }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await offerStoreUpdateIfNeeded() } }
+        }
+        .task {
+            await offerStoreUpdateIfNeeded()
         }
         .onAppear {
             Persistence.repairStoppedHabitsIfNeeded(in: modelContext)
@@ -109,6 +137,33 @@ struct ContentRootView: View {
                   !router.showTaskEditor,
                   !router.showBookmarkEditor else { return }
             router.showNotificationPriming = true
+        }
+    }
+
+    private var showStoreUpdate: Binding<Bool> {
+        Binding(
+            get: { availableStoreVersion != nil },
+            set: { shown in
+                if !shown, let version = availableStoreVersion {
+                    AppStoreUpdateService.rememberDismissed(storeVersion: version)
+                    availableStoreVersion = nil
+                }
+            }
+        )
+    }
+
+    @MainActor
+    private func offerStoreUpdateIfNeeded() async {
+        guard hasCompletedOnboarding else { return }
+        guard availableStoreVersion == nil else { return }
+        guard !DayCoach.isPending else { return }
+        guard !router.showNotificationPriming,
+              router.taskActionPrompt == nil,
+              !router.showTaskEditor,
+              !router.showBookmarkEditor else { return }
+        if let version = await AppStoreUpdateService.availableStoreVersion() {
+            availableStoreVersion = version
+            Analytics.track("update_prompt_shown", ["store_version": version])
         }
     }
 

@@ -83,7 +83,9 @@ enum NotificationIDs {
 }
 
 enum AppLinks {
+    static let appStoreID = "6829776285"
     static let appStore = URL(string: "https://apps.apple.com/app/d-ally/id6829776285")!
+    static let appStoreLookup = URL(string: "https://itunes.apple.com/lookup?id=\(appStoreID)")!
     static let website = URL(string: "https://dallytasks.app")!
     static let privacy = URL(string: "https://dallytasks.app/privacy")!
     static let terms = URL(string: "https://dallytasks.app/terms")!
@@ -173,9 +175,23 @@ enum AppCopy {
     static let mergeWorking = "Bringing your history"
     static let mergeDone = "On your profile"
 
+    static let alarmKeep = "Mark done"
+    static let alarmKept = "Kept"
+    static let alarmRemindLater = "Remind later"
+    static let alarmSkip = "Skip"
+
     static func notifItsTime(taskName: String) -> String {
         "It's time to do \(taskName)."
     }
+
+    static func alarmTimeFor(_ taskName: String) -> String {
+        "Time for \(taskName)"
+    }
+
+    static let updateAvailableTitle = "Update available"
+    static let updateAvailableBody = "A newer d·ally is on the App Store. You can update now or stay on this version."
+    static let updateNow = "Update"
+    static let updateNotNow = "Not now"
 
     static func notifDueBy(_ time: String) -> String {
         "Due by \(time)."

@@ -135,6 +135,8 @@ No in-app purchases. No user-generated public content, feeds, or messaging — d
 First release.
 ```
 
+The live store version is **1.0**. The next upload must be a new marketing version (not 1.0 / 1.0.0) plus a new build. After that ships, the in-app **Update available** prompt can appear for people still on 1.0.
+
 ## Screenshot files (1320 × 2868, iPhone 6.9")
 
 Framed store shots (upload these, in this order):

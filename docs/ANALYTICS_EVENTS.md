@@ -112,6 +112,8 @@ event and should be excluded from product dashboards.
 | `sign_out` | User signs out | `keep_local` |
 | `account_deleted` | Account deletion completes | — |
 | `history_exported` | History export is requested | — |
+| `update_prompt_shown` | Optional App Store update alert appears | `store_version` |
+| `update_prompt_result` | User taps Update or Not now | `result` (`update`, `not_now`), `store_version` |
 
 ## iOS user profile properties
 

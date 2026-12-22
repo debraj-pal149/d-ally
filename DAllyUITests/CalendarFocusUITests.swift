@@ -169,3 +169,35 @@ final class CalendarFocusUITests: XCTestCase {
         return false
     }
 }
+
+final class AppStoreUpdateUITests: XCTestCase {
+    func testPromptAppearsWhenStoreVersionIsNewer() {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-hasCompletedOnboarding", "YES",
+            "-dayCoachPending", "NO",
+            "-hasRequestedNotificationPermission", "YES",
+            "-dally.fakeStoreVersion", "9.9.9",
+        ]
+        app.launch()
+
+        let alert = app.alerts["Update available"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 8))
+        XCTAssertTrue(alert.buttons["Update"].exists)
+        XCTAssertTrue(alert.buttons["Not now"].exists)
+    }
+
+    func testPromptDoesNotAppearWhenStoreVersionMatches() {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-hasCompletedOnboarding", "YES",
+            "-dayCoachPending", "NO",
+            "-hasRequestedNotificationPermission", "YES",
+            "-dally.fakeStoreVersion", "1.0.0",
+        ]
+        app.launch()
+
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.alerts["Update available"].waitForExistence(timeout: 3))
+    }
+}

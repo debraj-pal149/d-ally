@@ -444,6 +444,31 @@ final class SchedulingLogicTests: XCTestCase {
         XCTAssertTrue(onTime?.isAlarmFallback == true)
     }
 
+    func testAutomaticAlarmFollowUpUsesTaskOverdueDelay() {
+        XCTAssertEqual(AlarmRemindLaterPolicy.followUpDelay(overdueMode: .off), 30 * 60)
+        XCTAssertEqual(AlarmRemindLaterPolicy.followUpDelay(overdueMode: .onceAfter30Minutes), 30 * 60)
+        XCTAssertEqual(AlarmRemindLaterPolicy.followUpDelay(overdueMode: .everyHourUntilDone), 3600)
+        XCTAssertEqual(AlarmRemindLaterPolicy.followUpDelay(overdueMode: .every3HoursUntilDone), 3 * 3600)
+
+        let due = Date()
+        XCTAssertEqual(
+            AlarmRemindLaterPolicy.followUpFireDate(due: due, overdueMode: .onceAfter30Minutes),
+            due.addingTimeInterval(30 * 60)
+        )
+    }
+
+    func testOnTimeAndFollowUpAlarmIDsAreStableAndDistinct() {
+        let taskID = UUID(uuidString: "0A9559A9-1A98-4B7A-8A41-8A698BA685D4")!
+        let onTime = TaskAlarmSchedulingService.alarmID(taskId: taskID, dayKey: "2026-12-22", kind: .onTime)
+        let followUp = TaskAlarmSchedulingService.alarmID(taskId: taskID, dayKey: "2026-12-22", kind: .followUp)
+
+        XCTAssertNotEqual(onTime, followUp)
+        XCTAssertEqual(
+            onTime,
+            TaskAlarmSchedulingService.alarmID(taskId: taskID, dayKey: "2026-12-22", kind: .onTime)
+        )
+    }
+
     @MainActor
     func testNoHourliesInsideQuietHours() {
         // Ensure QuietHoursService matches AppDefaults (prior tests may disable quiet hours).
@@ -1062,5 +1087,29 @@ final class AnalyticsIdentityTests: XCTestCase {
         let afterClear = Analytics.installUUID(in: defaults)
         XCTAssertNotEqual(afterClear, first)
         defaults.removePersistentDomain(forName: suite)
+    }
+}
+
+final class AppStoreUpdateServiceTests: XCTestCase {
+    func testStoreVersionComparison() {
+        XCTAssertTrue(AppStoreUpdateService.isStoreVersionNewer("1.0.1", than: "1.0.0"))
+        XCTAssertTrue(AppStoreUpdateService.isStoreVersionNewer("1.1", than: "1.0.9"))
+        XCTAssertFalse(AppStoreUpdateService.isStoreVersionNewer("1.0.0", than: "1.0.0"))
+        XCTAssertFalse(AppStoreUpdateService.isStoreVersionNewer("1.0.0", than: "1.0.1"))
+        XCTAssertFalse(AppStoreUpdateService.isStoreVersionNewer("1.0", than: "1.0.0"))
+        XCTAssertFalse(AppStoreUpdateService.isStoreVersionNewer("1.0.0", than: "1.0"))
+    }
+
+    func testOfferSkipsDismissedVersionUntilANewerOneShips() {
+        XCTAssertTrue(AppStoreUpdateService.shouldOffer(storeVersion: "1.1.0", installed: "1.0.0", dismissed: nil))
+        XCTAssertFalse(AppStoreUpdateService.shouldOffer(storeVersion: "1.1.0", installed: "1.0.0", dismissed: "1.1.0"))
+        XCTAssertTrue(AppStoreUpdateService.shouldOffer(storeVersion: "1.2.0", installed: "1.0.0", dismissed: "1.1.0"))
+        XCTAssertFalse(AppStoreUpdateService.shouldOffer(storeVersion: "1.0.0", installed: "1.0.0", dismissed: nil))
+    }
+
+    func testLookupJSONReadsStoreVersion() {
+        let json = Data(#"{"resultCount":1,"results":[{"version":"1.0.0","trackId":6829776285}]}"#.utf8)
+        XCTAssertEqual(AppStoreUpdateService.parseStoreVersion(fromLookupData: json), "1.0.0")
+        XCTAssertNil(AppStoreUpdateService.parseStoreVersion(fromLookupData: Data(#"{"results":[]}"#.utf8)))
     }
 }
