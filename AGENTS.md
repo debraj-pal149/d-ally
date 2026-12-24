@@ -23,6 +23,12 @@ Whenever a login or interactive authentication step is required, always use Safa
 in-app browser, Chrome, Edge, or another browser for authentication. Preserve the user's existing
 Safari session and ask them to take over only when credentials, MFA, or explicit consent is needed.
 
+## Phone updates
+
+Always do a normal phone update: build the app and install it over the existing copy. Never uninstall
+the app from a phone unless the user explicitly asks to uninstall or wipe it. Uninstalling deletes
+local habits, logs, onboarding, and sign-in.
+
 ## App Store versions
 
 The live App Store version is **1.0**. New uploads must use a **different marketing version** (not `1.0` / `1.0.0`) and a new build number. An optional in-app **Update available** prompt (`AppStoreUpdateService`) appears only when the store version is newer than the install.
